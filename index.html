@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ONBRD/OFFBRD — Employee Lifecycle Automation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ============ LEFT RAIL ============ -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="mark">O/O</div>
+      <div class="name">Lifecycle Hub<small>Employee IT Ops</small></div>
+    </div>
+
+    <nav class="rail-nav" id="railNav">
+      <div class="rail-section-label">Workspace</div>
+      <button class="rail-link active" data-view="overview"><span class="ico">◆</span> Overview</button>
+      <button class="rail-link" data-view="catalog"><span class="ico">▤</span> Service Catalog</button>
+      <button class="rail-link" data-view="board"><span class="ico">▦</span> Task Board</button>
+
+      <div class="rail-section-label">Governance</div>
+      <button class="rail-link" data-view="sla"><span class="ico">◷</span> SLA Dashboard</button>
+      <button class="rail-link" data-view="reports"><span class="ico">▥</span> Reports</button>
+      <button class="rail-link" data-view="access"><span class="ico">▣</span> Access Control</button>
+
+      <div class="rail-section-label">Project</div>
+      <button class="rail-link" data-view="about"><span class="ico">i</span> About This Build</button>
+    </nav>
+
+    <div class="rail-foot">
+      ServiceNow · Yokohama<br/>
+      Instance: hrops-dev.service-now.com
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="search-wrap">
+        <div class="search">
+          <span class="search-ico">🔍</span>
+          <input type="text" id="globalSearch" placeholder="Search requests, tasks, employees…" autocomplete="off" />
+        </div>
+        <div class="search-results" id="searchResults" hidden></div>
+      </div>
+      <div class="spacer"></div>
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="avatar">HR</div>
+    </header>
+
+    <!-- ===================== OVERVIEW ===================== -->
+    <section class="view" id="view-overview">
+        <div class="hero">
+          <div class="hero-grid">
+            <div>
+              <span class="view-eyebrow">Catalog-driven · SLA-monitored · Cross-team</span>
+              <h1>One workflow to <span class="accent">onboard</span>,<br/>one to <span class="accent">offboard</span>.</h1>
+              <p>Replaces spreadsheet hand-offs between HR, IT, Facilities and Security with a single ServiceNow catalog request that fans out into tracked tasks — each one running against its own SLA clock.</p>
+              <div class="cta-row">
+                <button class="btn btn-primary" data-goto="catalog">Raise a request →</button>
+                <button class="btn btn-ghost" data-goto="sla">View SLA health</button>
+              </div>
+            </div>
+            <div class="hero-ring-panel">
+              <span class="cap">Overall SLA compliance</span>
+              <div class="sla-ring-wrap" id="heroRing"></div>
+              <span class="cap" id="heroRingSub">last 30 days</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-row" id="statRow"></div>
+
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Requests in flight</h3>
+              <span class="tag" id="inFlightTag"></span>
+            </div>
+            <table>
+              <thead><tr><th>Request</th><th>Employee</th><th>Type</th><th>Stage</th><th>SLA</th></tr></thead>
+              <tbody id="overviewTable"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Load by team</h3><span class="tag">open tasks</span></div>
+            <div class="bar-list" id="teamLoadBars"></div>
+          </div>
+        </div>
+    </section>
+
+    <!-- ===================== CATALOG ===================== -->
+    <section class="view" id="view-catalog" hidden>
+      <span class="view-eyebrow">Service Catalog</span>
+      <h1 class="view-title">Raise a lifecycle request</h1>
+      <p class="view-sub">Every request generates a parent record plus one auto-assigned catalog task per fulfilling team, each stamped with its own SLA definition.</p>
+
+      <div class="catalog-grid">
+        <div class="catalog-card onboard">
+          <div class="glyph">+</div>
+          <h3>New Employee Onboarding</h3>
+          <p>Provisions accounts, hardware, desk/badge access and induction scheduling before day one.</p>
+          <div class="meta"><span>5 tasks</span><span>SLA 3 business days</span><span>IT · Facilities · Security</span></div>
+          <button class="btn btn-primary btn-sm" data-form="onboard">Request onboarding</button>
+        </div>
+        <div class="catalog-card offboard">
+          <div class="glyph">–</div>
+          <h3>Employee Offboarding</h3>
+          <p>Revokes access, recovers assets and closes out security clearances on the employee's last day.</p>
+          <div class="meta"><span>5 tasks</span><span>SLA 1 business day</span><span>IT · Facilities · Security</span></div>
+          <button class="btn btn-primary btn-sm" data-form="offboard">Request offboarding</button>
+        </div>
+      </div>
+
+      <div class="panel" id="requestFormPanel" hidden>
+        <div class="panel-head">
+          <h3 id="formTitle">New Employee Onboarding</h3>
+          <span class="tag" id="formSlaTag"></span>
+        </div>
+        <form id="requestForm">
+          <div class="form-grid">
+            <div class="field"><label>Employee full name</label><input required name="employeeName" placeholder="e.g. Ananya Rao" /></div>
+            <div class="field"><label>Employee ID</label><input required name="employeeId" placeholder="e.g. EMP10452" /></div>
+            <div class="field"><label>Department</label>
+              <select name="department">
+                <option>Engineering</option><option>Sales</option><option>Finance</option>
+                <option>Human Resources</option><option>Customer Support</option><option>Information Technology</option>
+              </select>
+            </div>
+            <div class="field"><label>Manager</label><input name="manager" placeholder="e.g. Priya Menon" /></div>
+            <div class="field"><label>Effective date</label><input type="date" name="effectiveDate" /></div>
+            <div class="field"><label>Location</label>
+              <select name="location"><option>Hyderabad HQ</option><option>Bengaluru</option><option>Remote — India</option><option>Remote — Global</option></select>
+            </div>
+            <div class="field full">
+              <label>Fulfilment checklist (auto-generates one SCTASK per team)</label>
+              <div class="checklist" id="checklistBox"></div>
+            </div>
+            <div class="field full"><label>Notes for fulfilling teams</label><textarea name="notes" placeholder="Anything the IT, Facilities or Security agent should know…"></textarea></div>
+          </div>
+          <div class="flex gap-8" style="margin-top:18px;">
+            <button type="submit" class="btn btn-primary">Submit request</button>
+            <button type="button" class="btn btn-ghost" id="cancelForm">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== BOARD ===================== -->
+    <section class="view" id="view-board" hidden>
+      <span class="view-eyebrow">Task Board</span>
+      <h1 class="view-title">Fulfilment queue</h1>
+      <p class="view-sub">Every catalog task lives here until closed. Drag a card to change its state — the SLA ring keeps counting regardless of column.</p>
+
+      <div class="board-toolbar" id="teamFilters"></div>
+
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- ===================== SLA DASHBOARD ===================== -->
+    <section class="view" id="view-sla" hidden>
+      <span class="view-eyebrow">Governance · Real time</span>
+      <h1 class="view-title">SLA Dashboard</h1>
+      <p class="view-sub">SLA definitions attach at the task level: 3 business days per onboarding task, 1 business day per offboarding task (security-sensitive). Breach triggers an escalation notification to the team lead.</p>
+
+      <div class="stat-row" id="slaStatRow"></div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><h3>Active SLA clocks</h3><span class="tag">sorted by urgency</span></div>
+          <table>
+            <thead><tr><th>Task</th><th>Team</th><th>Employee</th><th>Time left</th><th>Status</th></tr></thead>
+            <tbody id="slaTable"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Compliance by team</h3><span class="tag">rolling 30d</span></div>
+          <div class="bar-list" id="slaByTeam"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== REPORTS ===================== -->
+    <section class="view" id="view-reports" hidden>
+      <span class="view-eyebrow">HR Reporting</span>
+      <h1 class="view-title">Reports</h1>
+      <p class="view-sub">Read-only rollups exposed to HR via a ServiceNow performance analytics dashboard — mirrored here for demo purposes.</p>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>Requests completed per week</h3>
+          <span class="tag">onboarding vs offboarding</span>
+        </div>
+        <svg class="trend-svg" id="trendChart" viewBox="0 0 720 160"></svg>
+        <div class="legend">
+          <span><span class="dot" style="background:var(--teal)"></span>Onboarding</span>
+          <span><span class="dot" style="background:var(--red)"></span>Offboarding</span>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:18px;">
+        <div class="panel">
+          <div class="panel-head"><h3>Average cycle time</h3><span class="tag">days, first task → closed</span></div>
+          <div class="bar-list" id="cycleTimeBars"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>Export</h3><span class="tag">reporting pack</span></div>
+          <p style="color:var(--text-muted); font-size:13px; margin-top:0;">Generate the same rollups HR receives on the weekly compliance email.</p>
+          <div class="flex gap-8">
+            <button class="btn btn-ghost btn-sm" id="exportCsv">Download CSV snapshot</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ACCESS CONTROL ===================== -->
+    <section class="view" id="view-access" hidden>
+      <span class="view-eyebrow">Security · ACLs</span>
+      <h1 class="view-title">Access Control Matrix</h1>
+      <p class="view-sub">Role-based access control (ACL) rules scoped at table and field level, enforced server-side in ServiceNow regardless of UI.</p>
+
+      <div class="panel">
+        <table class="acl-table">
+          <thead>
+            <tr><th>Capability</th><th>HR Admin</th><th>IT Agent</th><th>Facilities Agent</th><th>Security Agent</th><th>Approver</th><th>Employee (Requester)</th></tr>
+          </thead>
+          <tbody id="aclBody"></tbody>
+        </table>
+      </div>
+
+      <div class="panel" style="margin-top:18px;">
+        <div class="panel-head"><h3>ACL notes</h3></div>
+        <ul style="margin:0; padding-left:18px; color:var(--text-muted); font-size:13px; line-height:1.9;">
+          <li><span class="acl-yes">Yes</span> — full create/read/write on the record.</li>
+          <li><span class="acl-cond">Conditional</span> — write access limited to fields owned by that team, enforced via an ACL script that checks <code class="mono">assignment_group</code>.</li>
+          <li><span class="acl-no">No</span> — read-only or no access; attempts are blocked server-side and logged.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== ABOUT ===================== -->
+    <section class="view" id="view-about" hidden>
+      <span class="view-eyebrow">Capstone Project</span>
+      <h1 class="view-title">About this build</h1>
+      <p class="view-sub">A working front-end simulation of the ServiceNow implementation described in the project README — built to demonstrate the data model, flows and governance without requiring a live instance.</p>
+
+      <div class="panel">
+        <div class="panel-head"><h3>What's simulated here</h3></div>
+        <p style="color:var(--text-muted); font-size:13.3px; line-height:1.8;">
+          The Service Catalog, task fan-out, SLA countdown, dashboards and ACL matrix on this page mirror the real ServiceNow build documented in <code class="mono">/docs/architecture.md</code> and <code class="mono">README.md</code> in this project — including catalog item variables, Flow Designer flow steps, SLA definitions and access control rules. Data here lives in your browser's local storage so the board and dashboard stay interactive between visits.
+        </p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Skills demonstrated</h3></div>
+        <div class="board-toolbar">
+          <span class="chip active">Service Catalog</span>
+          <span class="chip active">Flow Designer</span>
+          <span class="chip active">SLA definitions</span>
+          <span class="chip active">Access Controls (ACL)</span>
+          <span class="chip active">Dashboards</span>
+          <span class="chip active">Process analysis</span>
+        </div>
+      </div>
+      <div class="flex gap-8" style="margin-top:18px;">
+        <button class="btn btn-ghost" id="resetData">Reset demo data</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div id="toast"><div class="tt">Update</div><div id="toastMsg"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
